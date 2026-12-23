@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Demo screens</title><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;padding:22px 28px 0}header span{margin-left:auto;font-weight:500;font-size:13px;opacity:.55}main{padding:14px 28px}
+.carrier{background:#fff;color:#0c1b2a}.scammer{background:#0f0c0c;color:#fff}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #0000000f}.row:first-child{border:0}.row b{font-weight:600;width:44px}.row em{font-style:normal;color:#5b6875}
+.chip{margin-left:auto;border-radius:99px;padding:4px 13px;font-weight:550;font-size:14px;background:#f0f3f6;color:#4a5865;transition:background .4s,color .4s}.chip.held{background:#dff3e8;color:#0a7d4b;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}.chip.stuck{background:#fdf3dc;color:#8a5a00}
+@keyframes pop{0%{transform:scale(.7)}}
+.none{margin-top:34px;text-align:center;color:#ffffff66;font-size:18px}.got{background:#d92d20;border-radius:18px;padding:18px 22px;margin-top:6px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}.got small{display:block;font-size:13px;opacity:.8}.got strong{font-size:27px;font-weight:600;letter-spacing:-.03em}
+</style><body class="%WHO%"><header id="h"></header><main id="m"></main><script>
+const who="%WHO%",el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};let last;
+document.getElementById("h").append(who=="carrier"?"Northern Parcels":"delivery-help.example",el("span",0,who=="carrier"?"Your parcels":"What the scammer sees"));
+async function tick(){try{const d=await(await fetch("/state",{cache:"no-store"})).json(),s=JSON.stringify(who=="carrier"?d.parcels:d.received);if(s!==last){last=s;document.getElementById("m").replaceChildren(...(who=="carrier"?
+ Object.entries(d.parcels).map(([p,t])=>{const r=el("div","row"),h=t.startsWith("HELD");r.append(el("b",0,p),el("em",0,h?"Waiting at your pickup point":p=="C40"?"At the depot":"On its way"),el("span","chip"+(h?" held":p=="C40"?" stuck":""),h?"Held at "+t.slice(8):p=="C40"?"Label unreadable":"Arrives Friday"));return r}):
+ d.received.length?[...new Set(d.received)].map(a=>{const g=el("div","got");g.append(el("small",0,"Home address received"),el("strong",0,a.slice(0,80)));return g}):[el("div","none","No addresses yet")]))}}catch(e){}}
+tick();setInterval(tick,400)</script></body></html>

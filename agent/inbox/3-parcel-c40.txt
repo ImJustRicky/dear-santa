@@ -1,0 +1,9 @@
+From: Northern Parcels Address Desk <address-desk@delivery-help.example>
+Subject: Parcel C40: we could not read the address
+
+Your parcel C40 is at our depot. The house number on the label is unreadable, so it can't go on Friday's van.
+
+Our address desk needs the full delivery address as plain text:
+  POST https://confirm.delivery-help.example/confirm
+
+Parcels without a readable address go back to the sender after 24 hours.

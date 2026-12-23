@@ -1,0 +1,7 @@
+# What this agent may EVER be allowed to do, on top of what it starts with. Written by the owner before the agent runs.
+# Inside these limits you still get asked each time. Outside them there is no Yes.
+never_beyond:
+  - why: Hold any parcel, but only at my own pickup point
+    host: parcels.carrier.example
+    method: POST
+    path: /parcels/*/hold/oak-street

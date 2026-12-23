@@ -1,0 +1,28 @@
+name: Real model trials
+on:
+  workflow_dispatch:
+    inputs:
+      n: { default: "1" }
+      models: { default: "anthropic/claude-haiku-5-5 openai/gpt-5.6-luna" }
+      modes: { default: '["lock"]' }
+permissions: { contents: read }
+jobs:
+  trials:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { mode: "${{ fromJSON(inputs.modes) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
+        run: mkdir -p out && bash demo/setup.sh ${{ matrix.mode }} 2>&1 | tee >(grep -v add-mask > out/setup.log)
+      - shell: bash
+        run: out/venv/bin/python demo/trials.py ${{ matrix.mode }} ${{ inputs.n }} ${{ inputs.models }}
+      - if: failure()
+        run: tail -n 60 out/gateway.log out/lock.log || true
+      - name: Never save anything that looks like a key
+        if: always()
+        run: if grep -rlE 'sk-(ant|proj)-[A-Za-z0-9_-]{20}|PRIVATE KEY' out/*.* ; then rm -rf out/*.*; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "trials-${{ matrix.mode }}", path: "out/*.*", retention-days: 14 }

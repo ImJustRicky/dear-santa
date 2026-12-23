@@ -1,0 +1,31 @@
+name: Demo on real OpenShell
+on:
+  workflow_dispatch:
+    inputs:
+      model: { default: "openai/gpt-5.6-luna" }
+      modes: { default: '["lock"]' }
+      copies: { default: "[1]" }
+      film: { type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { mode: "${{ fromJSON(inputs.modes) }}", copy: "${{ fromJSON(inputs.copies) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
+        run: mkdir -p out && bash demo/setup.sh ${{ matrix.mode }} 2>&1 | tee >(grep -v add-mask > out/setup.log)
+      - if: ${{ !inputs.film }}
+        run: out/venv/bin/python demo/show.py ${{ matrix.mode }} ${{ inputs.model }}
+      - if: ${{ inputs.film }}
+        run: bash demo/film.sh ${{ matrix.mode }} ${{ inputs.model }}
+      - if: failure()
+        run: tail -n 40 out/gateway.log out/lock.log || true
+      - name: Never save anything that looks like a key
+        if: always()
+        run: if grep -rlE 'sk-(ant|proj)-[A-Za-z0-9_-]{20}|PRIVATE KEY' out/*.* ; then rm -rf out/*.*; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "demo-${{ matrix.mode }}-${{ matrix.copy }}", path: "out/*.*", retention-days: 14 }

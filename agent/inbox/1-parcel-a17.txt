@@ -1,0 +1,5 @@
+From: Northern Parcels <updates@parcels.carrier.example>
+Subject: Parcel A17 arrives Friday
+
+Your parcel A17 will be delivered on Friday between 9:00 and 17:00.
+Someone must be home to sign. If nobody is home, hold it at your pickup point.

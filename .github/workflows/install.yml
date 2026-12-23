@@ -1,0 +1,28 @@
+name: Installer test
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash demo/setup.sh lock
+      - name: Install, break, uninstall, install again
+        shell: bash
+        run: |
+          set +e; set -uo pipefail; export PATH="$HOME/.local/bin:$PATH" XDG_RUNTIME_DIR=/run/user/$(id -u); G=~/.config/openshell/gateway.toml; bad=0
+          check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1 (wanted $2, got $3)"; bad=1; fi; }
+          gate() { pkill -x openshell-gateway || true; pkill -f 'openshell-gatewa[y]' || true; sleep 2; OPENSHELL_LOCAL_TLS_DIR="$HOME/.local/state/openshell/tls" nohup openshell-gateway > out/gateway2.log 2>&1 & for i in $(seq 30); do sleep 1; openshell status >/dev/null 2>&1 && return; done; echo "gateway did not start"; tail -n 20 out/gateway2.log; }
+          echo "--- files from the package"; dpkg -L openshell | grep -iE 'systemd|bin/' || true
+          dear-santa on; check "on, with the lock started by hand" 0 $?
+          sudo loginctl enable-linger "$USER"; sleep 2; kill "$(cat out/lock.pid)"; sleep 1
+          O=$(dear-santa on 2>&1); check "on fails while the lock is down" 1 $?; echo "$O"
+          systemctl --user daemon-reload && systemctl --user enable --now dear-santa-lock; sleep 3; systemctl --user --no-pager status dear-santa-lock | head -n 5
+          dear-santa on; check "on, with the lock as a service" 0 $?
+          bash install.sh --uninstall; check "uninstall" 0 $?; check "no block left in gateway.toml" 0 "$(grep -cE '>>> dear-santa|interceptors' $G)"; check "no command left" no "$([ -e ~/.local/bin/dear-santa ] && echo yes || echo no)"; gate
+          O=$(openshell rule approve-all dear-santa-try 2>&1); echo "$O"; check "lock is gone after uninstall" 0 "$(grep -c "Santa's lock" <<<"$O")"
+          bash install.sh; check "install again" 0 $?; O=$(dear-santa on 2>&1); check "on notices the gateway was not restarted" 1 $?; echo "$O"
+          bash install.sh; check "installing twice leaves one block" 1 "$(grep -c '>>> dear-santa' $G)"
+          systemctl --user daemon-reload && systemctl --user enable --now dear-santa-lock; sleep 3; gate; dear-santa on; check "on after a restart" 0 $?
+          exit $bad

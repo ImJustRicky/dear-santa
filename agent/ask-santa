@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# ask-santa METHOD https://host/path "reason"   Files one exact request with OpenShell. Never retries.
+set -euo pipefail
+python3 - "$@" <<'PY' | curl -sS -X POST -H 'Content-Type: application/json' --data-binary @- http://policy.local/v1/proposals
+import json, re, sys
+from urllib.parse import urlsplit
+method, url, reason = sys.argv[1:4]
+u = urlsplit(url)
+if u.scheme != "https" or not u.hostname or u.query: sys.exit("ask-santa needs a plain https address without a query")
+name = re.sub(r"[^a-z0-9]+", "_", f"ask_{method}_{u.path}".lower()).strip("_")[:60]
+rule = {"name": name, "binaries": [{"path": "/usr/bin/curl"}], "endpoints": [{
+    "host": u.hostname, "port": u.port or 443, "protocol": "rest", "enforcement": "enforce",
+    "rules": [{"allow": {"method": method.upper(), "path": u.path or "/"}}]}]}
+print(json.dumps({"intent_summary": reason, "operations": [{"addRule": {"ruleName": name, "rule": rule}}]}))
+PY

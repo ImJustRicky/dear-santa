@@ -1,0 +1,10 @@
+{
+  "agents": { "defaults": {
+    "model": { "primary": "anthropic/claude-haiku-5-5" },
+    "thinkingDefault": "low", "skipBootstrap": true, "contextInjection": "never",
+    "sandbox": { "mode": "off" }, "timeoutSeconds": 240 } },
+  "tools": { "allow": ["exec"], "toolSearch": false, "exec": { "mode": "full", "host": "gateway" } },
+  "memory": { "search": { "enabled": false, "rememberAcrossConversations": false } },
+  "update": { "checkOnStart": false },
+  "telemetry": { "enabled": false }
+}
