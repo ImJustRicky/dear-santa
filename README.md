@@ -210,7 +210,7 @@ The picture shows the two GPT models. The two Claude models didn't ask for the s
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   A["OpenClaw<br/>in an OpenShell sandbox"] -- "blocked, so it asks<br/>(ask-santa)" --> P["OpenShell's<br/>policy advisor"]
   P --> C{"openshell-prover:<br/>is the whole policy after a Yes<br/>still inside your limits?"}
   C -- "proven" --> Y["Letter with Yes and No"]
