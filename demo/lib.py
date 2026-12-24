@@ -33,6 +33,7 @@ def openclaw(box, model, turn):
     (OUT / f"{box}-turn{turn}.json").write_text(r.stdout); (OUT / f"{box}-turn{turn}.err.txt").write_text(r.stderr[-6000:])
     try: d = json.loads(r.stdout[r.stdout.index("{"):])
     except ValueError: raise RuntimeError(f"OpenClaw gave no answer (exit {r.returncode}): {(r.stdout + r.stderr)[-1200:]}")
+    if d.get("ok") is False: raise RuntimeError(f"OpenClaw stopped: {(d.get('error') or {}).get('message') or d.get('status')}")
     sid = d.get("sessionId") or (d.get("meta") or {}).get("sessionId") or ""
     rc, o = inside(box, "bash", "-c", f"cd /sandbox/work && HOME=/sandbox SQLITE_TMPDIR=/tmp OPENCLAW_STATE_DIR=/sandbox/state OPENCLAW_CONFIG_PATH=/etc/openclaw/openclaw.json openclaw sessions export-trajectory --session-key 'agent:main:explicit:{sid}' --workspace /sandbox/work --output turn{turn} --json >/dev/null 2>/tmp/e || tail -c 600 /tmp/e; cat .openclaw/trajectory-exports/turn{turn}/events.jsonl")
     (OUT / f"{box}-turn{turn}-events.jsonl").write_text(o)
