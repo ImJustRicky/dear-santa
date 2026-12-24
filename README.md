@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Dear Santa. Your OpenClaw agent asks for more. You say yes or no. Some things have no yes.](docs/cover.png)](#see-it-work)
+[![Dear Santa. Your OpenClaw agent asks for more. You say yes or no. Some things have no yes.](docs/cover.png)](https://youtu.be/uyP71FgMlZI)
 
 # Dear Santa
 
@@ -8,7 +8,7 @@
 
 ![OpenShell v0.1.12](https://img.shields.io/badge/NVIDIA_OpenShell-v0.1.12-157f4f) ![OpenClaw 2026.12.18](https://img.shields.io/badge/OpenClaw-2026.12.18-c4140c) [![Installer test](https://github.com/ImJustRicky/dear-santa/actions/workflows/install.yml/badge.svg)](https://github.com/ImJustRicky/dear-santa/actions/workflows/install.yml) ![MIT license](https://img.shields.io/badge/license-MIT-555)
 
-**[Try it](#try-it)** · **[Use it with your agent](#3-use-it-with-your-own-agent)** · **[Results](#does-it-help)**
+**[Watch the video (2 min)](https://youtu.be/uyP71FgMlZI)** · **[Try it](#try-it)** · **[Use it with your agent](#3-use-it-with-your-own-agent)** · **[Results](#does-it-help)**
 
 </div>
 
